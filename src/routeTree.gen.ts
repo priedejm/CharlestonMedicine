@@ -17,6 +17,7 @@ import { Route as IvDripServicesRouteImport } from './routes/iv-drip-services'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ConciergeMedicineRouteImport } from './routes/concierge-medicine'
 import { Route as BehavioralHealthRouteImport } from './routes/behavioral-health'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AccessPlanRouteImport } from './routes/access-plan'
 import { Route as IndexRouteImport } from './routes/index'
 
@@ -60,6 +61,11 @@ const BehavioralHealthRoute = BehavioralHealthRouteImport.update({
   path: '/behavioral-health',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AccessPlanRoute = AccessPlanRouteImport.update({
   id: '/access-plan',
   path: '/access-plan',
@@ -74,6 +80,7 @@ const IndexRoute = IndexRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/access-plan': typeof AccessPlanRoute
+  '/admin': typeof AdminRoute
   '/behavioral-health': typeof BehavioralHealthRoute
   '/concierge-medicine': typeof ConciergeMedicineRoute
   '/contact': typeof ContactRoute
@@ -86,6 +93,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/access-plan': typeof AccessPlanRoute
+  '/admin': typeof AdminRoute
   '/behavioral-health': typeof BehavioralHealthRoute
   '/concierge-medicine': typeof ConciergeMedicineRoute
   '/contact': typeof ContactRoute
@@ -99,6 +107,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/access-plan': typeof AccessPlanRoute
+  '/admin': typeof AdminRoute
   '/behavioral-health': typeof BehavioralHealthRoute
   '/concierge-medicine': typeof ConciergeMedicineRoute
   '/contact': typeof ContactRoute
@@ -113,6 +122,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/access-plan'
+    | '/admin'
     | '/behavioral-health'
     | '/concierge-medicine'
     | '/contact'
@@ -125,6 +135,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/access-plan'
+    | '/admin'
     | '/behavioral-health'
     | '/concierge-medicine'
     | '/contact'
@@ -137,6 +148,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/access-plan'
+    | '/admin'
     | '/behavioral-health'
     | '/concierge-medicine'
     | '/contact'
@@ -150,6 +162,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AccessPlanRoute: typeof AccessPlanRoute
+  AdminRoute: typeof AdminRoute
   BehavioralHealthRoute: typeof BehavioralHealthRoute
   ConciergeMedicineRoute: typeof ConciergeMedicineRoute
   ContactRoute: typeof ContactRoute
@@ -218,6 +231,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BehavioralHealthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/access-plan': {
       id: '/access-plan'
       path: '/access-plan'
@@ -238,6 +258,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccessPlanRoute: AccessPlanRoute,
+  AdminRoute: AdminRoute,
   BehavioralHealthRoute: BehavioralHealthRoute,
   ConciergeMedicineRoute: ConciergeMedicineRoute,
   ContactRoute: ContactRoute,

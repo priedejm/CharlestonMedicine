@@ -1,6 +1,8 @@
 import { cn } from "@/lib/utils";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode, type CSSProperties, type ElementType } from "react";
+import { ClipPlayer } from "@/cms/ClipPlayer";
+import type { VideoClip } from "@/cms/types";
 
 export function Reveal({
   children,
@@ -27,20 +29,30 @@ export function Reveal({
       setVisible(true);
       return;
     }
+    // Never leave content hidden: no IntersectionObserver (old Safari), or the
+    // observer never fires (very tall section / busy iOS tab) -> reveal anyway.
+    if (typeof IntersectionObserver === "undefined") {
+      setVisible(true);
+      return;
+    }
     const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
           setVisible(true);
           if (once) io.disconnect();
         } else if (!once) {
           setVisible(false);
         }
       },
-      { threshold: 0.12, rootMargin: "0px 0px -60px 0px" },
+      { threshold: 0, rootMargin: "0px 0px -8% 0px" },
     );
     io.observe(el);
-    return () => io.disconnect();
-  }, [once]);
+    const failsafe = once ? setTimeout(() => setVisible(true), 4000 + delay) : undefined;
+    return () => {
+      io.disconnect();
+      clearTimeout(failsafe);
+    };
+  }, [once, delay]);
 
   const style: CSSProperties = visible
     ? { transitionDelay: `${delay}ms`, transitionProperty: "opacity, transform", transitionDuration: "800ms", transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)" }
@@ -174,42 +186,23 @@ export function VideoHero({
   label,
   children,
   height = "min-h-[88vh]",
-  src,
-  mp4Src,
+  clips = [],
   img,
 }: {
   label: string;
   children: ReactNode;
   height?: string;
-  src?: string;
-  mp4Src?: string;
+  /** Background clips; several play one after another, then loop. */
+  clips?: VideoClip[];
   img?: string;
 }) {
-  const hasMedia = Boolean(src || img);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-
-  useEffect(() => {
-    const v = videoRef.current;
-    if (!v) return;
-    v.muted = true;
-    v.setAttribute("muted", "");
-    v.play().catch(() => {});
-  }, [src, mp4Src]);
+  const hasVideo = clips.some((c) => c.webm || c.mp4);
+  const hasMedia = Boolean(hasVideo || img);
 
   return (
     <section className={cn("relative isolate overflow-hidden bg-navy text-white", height)}>
-      {src ? (
-        <video
-          ref={videoRef}
-          className="absolute inset-0 size-full object-cover"
-          autoPlay
-          loop
-          muted
-          playsInline
-        >
-          {mp4Src && <source src={mp4Src} type="video/mp4" />}
-          <source src={src} type="video/webm" />
-        </video>
+      {hasVideo ? (
+        <ClipPlayer clips={clips} className="absolute inset-0 size-full object-cover" />
       ) : img ? (
         <img className="absolute inset-0 size-full object-cover" src={img} alt="" />
       ) : (

@@ -10,19 +10,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-const SERVICES = [
-  "Concierge Medicine",
-  "Physical Health",
-  "Behavioral Health",
-  "Women's Health",
-  "IV Drip Services",
-  "Other",
-];
+import { useContent } from "@/cms/SiteData";
 
 const EMPTY_FORM = { name: "", email: "", phone: "", service: "", message: "" };
 const NO_ERRORS = { name: false, email: false, message: false };
 
 export function LeadForm({ darkLabel = false }: { darkLabel?: boolean }) {
+  const lf = useContent().site.leadForm;
   const [formData, setFormData] = useState(EMPTY_FORM);
   const [errors, setErrors] = useState(NO_ERRORS);
   const [loading, setLoading] = useState(false);
@@ -125,7 +119,7 @@ export function LeadForm({ darkLabel = false }: { darkLabel?: boolean }) {
               <SelectValue placeholder="Select a service" />
             </SelectTrigger>
             <SelectContent>
-              {SERVICES.map((s) => (
+              {lf.services.filter(Boolean).map((s) => (
                 <SelectItem key={s} value={s}>{s}</SelectItem>
               ))}
             </SelectContent>
@@ -141,7 +135,7 @@ export function LeadForm({ darkLabel = false }: { darkLabel?: boolean }) {
           value={formData.message}
           onChange={(e) => update("message")(e.target.value)}
           aria-invalid={errors.message}
-          placeholder="Tell us a little about what you're looking for. Please don't include medical details."
+          placeholder={lf.messagePlaceholder}
           className="bg-white"
         />
         {errors.message && <p className={`text-sm ${errorCls}`}>Please enter a message.</p>}
@@ -151,11 +145,11 @@ export function LeadForm({ darkLabel = false }: { darkLabel?: boolean }) {
         disabled={loading}
         className="inline-flex h-12 items-center justify-center rounded-full bg-gold px-7 text-sm font-medium text-navy shadow-sm transition hover:bg-gold/90 disabled:opacity-60"
       >
-        {loading ? "Sending…" : "Request a Welcome Visit"}
+        {loading ? "Sending…" : lf.submitLabel}
       </button>
       {submitSuccess && (
         <p role="status" className={darkLabel ? "text-white" : "text-navy"}>
-          Thanks - we'll be in touch shortly.
+          {lf.successMessage}
         </p>
       )}
     </form>

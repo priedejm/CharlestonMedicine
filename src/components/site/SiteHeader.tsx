@@ -1,13 +1,18 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Menu, Phone, X } from "lucide-react";
-import { NAV, SITE } from "@/lib/site";
+import { NAV } from "@/lib/site";
 import { cn } from "@/lib/utils";
-import wordmark from "@/assets/thumbnail_Logo 1 from Lea.svg";
+import { useContent, useImage } from "@/cms/SiteData";
+import { telHref } from "@/cms/Rich";
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const { site } = useContent();
+  const logo = useImage("site-logo");
+  const c = site.contact;
+  const phoneHref = telHref(c.phone);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -29,10 +34,10 @@ export function SiteHeader() {
           scrolled ? "h-16 md:h-20" : "h-20 md:h-24",
         )}
       >
-        <Link to="/" className="flex shrink-0 items-center" onClick={() => setOpen(false)} aria-label={SITE.name}>
+        <Link to="/" className="flex shrink-0 items-center" onClick={() => setOpen(false)} aria-label={c.name}>
           <img
-            src={wordmark}
-            alt="Charleston Medicine and Behavioral Health"
+            src={logo}
+            alt={c.name}
             className={cn("w-auto transition-all duration-300", scrolled ? "h-9 md:h-11" : "h-10 md:h-14")}
           />
         </Link>
@@ -51,23 +56,23 @@ export function SiteHeader() {
             ))}
           </nav>
           <a
-            href={SITE.phoneHref}
+            href={phoneHref}
             className="hidden items-center gap-1.5 whitespace-nowrap text-sm font-medium text-navy hover:text-blue 2xl:inline-flex"
           >
-            <Phone className="size-3.5" /> {SITE.phone}
+            <Phone className="size-3.5" /> {c.phone}
           </a>
           <Link
             to="/contact"
             className="inline-flex h-10 items-center whitespace-nowrap rounded-full bg-gold px-4 text-sm font-medium text-navy shadow-sm transition-all hover:bg-gold/90 hover:shadow 2xl:px-5"
           >
-            Contact Us
+            {site.header.ctaLabel}
           </Link>
         </div>
 
         <div className="flex items-center gap-1.5 xl:hidden">
           <a
-            href={SITE.phoneHref}
-            aria-label={`Call ${SITE.phone}`}
+            href={phoneHref}
+            aria-label={`Call ${c.phone}`}
             className="inline-flex size-11 items-center justify-center rounded-full border border-navy/15 text-navy transition-colors hover:bg-cream"
           >
             <Phone className="size-5" />
@@ -109,17 +114,17 @@ export function SiteHeader() {
           ))}
           <div className="mt-3 flex flex-col gap-2">
             <a
-              href={SITE.phoneHref}
+              href={phoneHref}
               className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-navy text-sm font-medium text-navy"
             >
-              <Phone className="size-4" /> {SITE.phone}
+              <Phone className="size-4" /> {c.phone}
             </a>
             <Link
               to="/contact"
               onClick={() => setOpen(false)}
               className="inline-flex h-11 items-center justify-center rounded-full bg-gold text-sm font-medium text-navy"
             >
-              Contact Us
+              {site.header.ctaLabel}
             </Link>
           </div>
         </div>

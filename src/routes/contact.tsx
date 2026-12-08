@@ -1,8 +1,10 @@
+import { safeHref } from "@/cms/SmartLink";
 import { createFileRoute } from "@tanstack/react-router";
 import { MapPin, Phone, MessageSquare, Mail, Clock, Facebook, Instagram } from "lucide-react";
 import { Section, GoldRule, Reveal } from "@/components/site/Primitives";
 import { LeadForm } from "@/components/site/LeadForm";
-import { SITE } from "@/lib/site";
+import { useContent } from "@/cms/SiteData";
+import { Rich, telHref } from "@/cms/Rich";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -19,53 +21,56 @@ export const Route = createFileRoute("/contact")({
 });
 
 function ContactPage() {
+  const { contact: c, site } = useContent();
+  const info = site.contact;
+  const mapQuery = encodeURIComponent(`${info.addressLine1}, ${info.city}, ${info.state} ${info.zip}`);
   return (
     <>
       <Section bg="cream" className="pt-28 md:pt-32">
         <div className="text-center">
-          <p className="eyebrow text-blue">Contact</p>
-          <h1 className="mt-3 text-5xl md:text-6xl">We're here when you <em className="font-serif italic text-blue">need us</em>.</h1>
+          <p className="eyebrow text-blue">{c.hero.eyebrow}</p>
+          <h1 className="mt-3 text-5xl md:text-6xl"><Rich text={c.hero.title} /></h1>
           <GoldRule className="mx-auto mt-6" />
         </div>
 
         <div className="mt-16 grid gap-12 lg:grid-cols-[1fr_1.2fr]">
           <div className="space-y-8">
             <Reveal delay={0} y={16}>
-              <Detail icon={MapPin} label="Visit">
-                {SITE.address.line1}<br />
-                {SITE.address.city}, {SITE.address.state} {SITE.address.zip}
+              <Detail icon={MapPin} label={c.labels.visit}>
+                {info.addressLine1}<br />
+                {info.city}, {info.state} {info.zip}
               </Detail>
             </Reveal>
             <Reveal delay={70} y={16}>
-              <Detail icon={Phone} label="Call">
-                <a href={SITE.phoneHref} className="text-navy hover:text-blue">{SITE.phone}</a>
+              <Detail icon={Phone} label={c.labels.call}>
+                <a href={telHref(info.phone)} className="text-navy hover:text-blue">{info.phone}</a>
               </Detail>
             </Reveal>
             <Reveal delay={140} y={16}>
-              <Detail icon={MessageSquare} label="Text">
-                <a href={SITE.textHref} className="text-navy hover:text-blue">{SITE.text}</a>
+              <Detail icon={MessageSquare} label={c.labels.text}>
+                <a href={telHref(info.text, "sms")} className="text-navy hover:text-blue">{info.text}</a>
               </Detail>
             </Reveal>
             <Reveal delay={210} y={16}>
-              <Detail icon={Mail} label="Email">
-                <a href={SITE.emailHref} className="text-navy hover:text-blue">{SITE.email}</a>
+              <Detail icon={Mail} label={c.labels.email}>
+                <a href={`mailto:${info.email}`} className="text-navy hover:text-blue">{info.email}</a>
               </Detail>
             </Reveal>
             <Reveal delay={280} y={16}>
-              <Detail icon={Clock} label="Hours">
+              <Detail icon={Clock} label={c.labels.hours}>
                 <ul className="space-y-1">
-                  {SITE.hours.map((h) => (
-                    <li key={h.d}><span className="font-medium">{h.d}:</span> {h.h}</li>
+                  {site.hours.map((h, i) => (
+                    <li key={i}><span className="font-medium">{h.d}:</span> {h.h}</li>
                   ))}
                 </ul>
               </Detail>
             </Reveal>
             <Reveal delay={350} y={16}>
               <div className="flex gap-3 pt-2">
-                <a href={SITE.social.facebook} aria-label="Facebook" className="grid size-10 place-items-center rounded-full border border-navy/20 text-navy transition-all duration-200 hover:-translate-y-0.5 hover:border-gold hover:text-gold">
+                <a href={safeHref(site.social.facebook)} aria-label="Facebook" className="grid size-10 place-items-center rounded-full border border-navy/20 text-navy transition-all duration-200 hover:-translate-y-0.5 hover:border-gold hover:text-gold">
                   <Facebook className="size-4" />
                 </a>
-                <a href={SITE.social.instagram} aria-label="Instagram" className="grid size-10 place-items-center rounded-full border border-navy/20 text-navy transition-all duration-200 hover:-translate-y-0.5 hover:border-gold hover:text-gold">
+                <a href={safeHref(site.social.instagram)} aria-label="Instagram" className="grid size-10 place-items-center rounded-full border border-navy/20 text-navy transition-all duration-200 hover:-translate-y-0.5 hover:border-gold hover:text-gold">
                   <Instagram className="size-4" />
                 </a>
               </div>
@@ -73,8 +78,8 @@ function ContactPage() {
           </div>
 
           <div className="rounded-3xl border border-navy/15 bg-white p-7 shadow-sm md:p-10">
-            <h2 className="text-2xl">Send us a message</h2>
-            <p className="mt-2 text-sm text-navy/70">We typically respond within one business day.</p>
+            <h2 className="text-2xl"><Rich text={c.form.title} /></h2>
+            <p className="mt-2 text-sm text-navy/70">{c.form.subtitle}</p>
             <GoldRule className="mt-4" />
             <div className="mt-6">
               <LeadForm />
@@ -89,7 +94,7 @@ function ContactPage() {
             <div className="overflow-hidden rounded-3xl border border-border">
               <iframe
                 title="Charleston Medicine and Behavioral Health location"
-                src="https://www.google.com/maps?q=125-A%20Wappoo%20Creek%20Dr%2C%20Charleston%2C%20SC%2029412&output=embed"
+                src={`https://www.google.com/maps?q=${mapQuery}&output=embed`}
                 className="h-[420px] w-full"
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"

@@ -14,6 +14,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { Toaster } from "@/components/ui/sonner";
+import { SiteDataProvider } from "@/cms/SiteData";
 
 function NotFoundComponent() {
   return (
@@ -135,15 +136,22 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const { pathname } = useLocation();
+  const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
 
   return (
     <QueryClientProvider client={queryClient}>
       <HeadContent />
-      <SiteHeader />
-      <main key={pathname} className="animate-in fade-in duration-300">
+      {isAdmin ? (
         <Outlet />
-      </main>
-      <SiteFooter />
+      ) : (
+        <SiteDataProvider>
+          <SiteHeader />
+          <main key={pathname} className="animate-in fade-in duration-300">
+            <Outlet />
+          </main>
+          <SiteFooter />
+        </SiteDataProvider>
+      )}
       <Toaster />
     </QueryClientProvider>
   );

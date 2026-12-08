@@ -12,7 +12,9 @@ import {
   Sparkles,
 } from "lucide-react";
 import { Section, SectionHeading, GoldRule, CtaButton, Reveal } from "@/components/site/Primitives";
-import carolineAsset from "@/assets/WomensHealth.jpg";
+import { useContent, useImage } from "@/cms/SiteData";
+import { photoWidth, toneClass } from "@/cms/photo";
+import { Rich } from "@/cms/Rich";
 
 export const Route = createFileRoute("/womens-health")({
   head: () => ({
@@ -28,28 +30,9 @@ export const Route = createFileRoute("/womens-health")({
   component: WomensHealthPage,
 });
 
-const BENEFITS = [
-  "Quick access to appointments in person or by video/phone",
-  "Access to provider with questions by text",
-  "More time with your provider versus non-concierge care",
-];
-
-type Service = [string, string, React.ComponentType<{ className?: string }>];
-
-const PREVENTATIVE: Service[] = [
-  ["Annual Exams", "Preventive gynecological and breast exams", Stethoscope],
-  ["Contraception", "Pills, patch, ring, injection; IUD insertion and removal; implantable contraception", Pill],
-  ["Pre-Conception Counseling", "Planning and preparing for a healthy pregnancy", Heart],
-];
-
-const SCREENING: Service[] = [
-  ["GYN Infections", "Diagnosis and treatment", ShieldAlert],
-  ["STIs", "Screening, treatment, and counseling", Activity],
-  ["Menopause", "Symptom management and hormone guidance", Flower2],
-  ["Abnormal Uterine Bleeding", "Evaluation and management", Droplets],
-  ["Irregular Menstrual Cycle", "Workup and treatment", CalendarClock],
-  ["Polycystic Ovarian Syndrome", "Diagnosis and long-term care", Sparkles],
-];
+// Icons pair with the editable items by position (and cycle if more are added).
+const PREVENTATIVE_ICONS = [Stethoscope, Pill, Heart];
+const SCREENING_ICONS = [ShieldAlert, Activity, Flower2, Droplets, CalendarClock, Sparkles];
 
 function ServiceCard({ name, desc, Icon, tone, delay = 0 }: { name: string; desc: string; Icon: React.ComponentType<{ className?: string }>; tone: "light" | "white"; delay?: number }) {
   return (
@@ -67,34 +50,33 @@ function ServiceCard({ name, desc, Icon, tone, delay = 0 }: { name: string; desc
 }
 
 function WomensHealthPage() {
+  const c = useContent().womens;
+  const carolineAsset = useImage("womens-photo");
   return (
     <>
       <Section bg="cream" className="pt-28 md:pt-36">
         <div className="grid items-center gap-12 lg:grid-cols-2">
           <div className="relative mx-auto w-full max-w-md">
-            <div className="rounded-t-[999px] border-2 border-navy/30 p-3">
+            <div className={`rounded-t-[999px] border-2 border-navy/30 p-3 ${photoWidth(c.photos.portrait.size)}`}>
               <div className="overflow-hidden rounded-t-[999px] bg-cream">
                 <img
                   src={carolineAsset}
-                  alt="Caroline Scruggs, CNM"
-                  className="w-full h-auto block"
+                  alt={c.photos.portrait.alt}
+                  className={`w-full h-auto block ${toneClass(c.photos.portrait)}`}
                 />
               </div>
             </div>
           </div>
           <div>
-            <p className="eyebrow text-blue">Concierge Membership</p>
-            <h1 className="mt-3 text-5xl md:text-6xl">Women's Health</h1>
+            <p className="eyebrow text-blue">{c.intro.eyebrow}</p>
+            <h1 className="mt-3 text-5xl md:text-6xl"><Rich text={c.intro.title} /></h1>
             <GoldRule className="mt-6" />
             <p className="mt-8 text-base leading-relaxed text-navy/80 md:text-lg">
-              We offer a specialized women's health concierge care membership at our practice for patients who would
-              like to have gynecology concierge care without internal medicine services. Caroline Scruggs, our
-              certified nurse midwife, provides personalized and convenient appointments along with access to reach
-              her with any questions or concerns.
+              {c.intro.body}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <CtaButton variant="gold" to="/new-patients">Become a Patient</CtaButton>
-              <CtaButton variant="navy-outline" to="/contact">Contact our team</CtaButton>
+              <CtaButton variant="gold" to="/new-patients">{c.intro.ctaPrimary}</CtaButton>
+              <CtaButton variant="navy-outline" to="/contact">{c.intro.ctaSecondary}</CtaButton>
             </div>
           </div>
         </div>
@@ -102,10 +84,10 @@ function WomensHealthPage() {
 
       {/* Benefits */}
       <Section bg="white">
-        <SectionHeading eyebrow="Benefits" title="What concierge gynecology looks like." />
+        <SectionHeading eyebrow={c.benefits.eyebrow} title={<Rich text={c.benefits.title} />} />
         <div className="mt-12 grid gap-6 md:grid-cols-3">
-          {BENEFITS.map((b, i) => (
-            <Reveal key={b} delay={i * 90} y={20}>
+          {c.benefits.items.map((b, i) => (
+            <Reveal key={i} delay={i * 90} y={20}>
               <div className="group rounded-2xl border border-navy/15 bg-cream p-7 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
                 <div className="grid size-10 place-items-center rounded-full bg-navy text-white transition-transform duration-300 group-hover:scale-110">
                   <Check className="size-4" />
@@ -119,15 +101,15 @@ function WomensHealthPage() {
 
       {/* Preventative */}
       <Section bg="cream">
-        <SectionHeading eyebrow="Preventative care and other services" title="We have you covered!" />
+        <SectionHeading eyebrow={c.preventative.eyebrow} title={<Rich text={c.preventative.title} />} />
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {PREVENTATIVE.map(([name, desc, Icon], i) => (
+          {c.preventative.items.map(({ name, desc }, i) => (
             <ServiceCard
-              key={name}
+              key={i}
               name={name}
               desc={desc}
-              Icon={Icon}
-              tone={name === "Contraception" ? "light" : i % 2 === 0 ? "light" : "white"}
+              Icon={PREVENTATIVE_ICONS[i % PREVENTATIVE_ICONS.length]}
+              tone="light"
               delay={i * 90}
             />
           ))}
@@ -136,10 +118,10 @@ function WomensHealthPage() {
 
       {/* Screening / Treatment */}
       <Section bg="white">
-        <SectionHeading eyebrow="GYN screening and/or treatment offered" title="Specialized care, when you need it." />
+        <SectionHeading eyebrow={c.screening.eyebrow} title={<Rich text={c.screening.title} />} />
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {SCREENING.map(([name, desc, Icon], i) => (
-            <ServiceCard key={name} name={name} desc={desc} Icon={Icon} tone={i % 2 === 0 ? "light" : "white"} delay={i * 90} />
+          {c.screening.items.map(({ name, desc }, i) => (
+            <ServiceCard key={i} name={name} desc={desc} Icon={SCREENING_ICONS[i % SCREENING_ICONS.length]} tone={i % 2 === 0 ? "light" : "white"} delay={i * 90} />
           ))}
         </div>
       </Section>
@@ -148,15 +130,12 @@ function WomensHealthPage() {
       <Section bg="navy">
         <div className="grid items-center gap-12 lg:grid-cols-2">
           <div>
-            <p className="eyebrow text-gold">A higher level of care</p>
-            <h2 className="mt-3 text-4xl text-white md:text-5xl">Elevated Women's Healthcare, <em className="font-serif italic text-blue-light">Designed Around You</em>.</h2>
+            <p className="eyebrow text-gold">{c.elevated.eyebrow}</p>
+            <h2 className="mt-3 text-4xl text-white md:text-5xl"><Rich text={c.elevated.title} em="font-serif italic text-blue-light" /></h2>
             <GoldRule className="mt-6" />
           </div>
           <p className="text-base leading-relaxed text-white/80 md:text-lg">
-            Our Concierge Women's Health Program offers a higher level of personalized care, ensuring that your
-            gynecological health is prioritized with thorough, comprehensive services. Unlike traditional healthcare
-            models, this program provides unhurried appointments, extended time for discussions, and direct access to
-            your provider for any concerns that arise.
+            {c.elevated.body}
           </p>
         </div>
       </Section>
